@@ -1,0 +1,405 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans,system-ui,sans-serif);color:var(--color-text-primary);background:var(--color-background-tertiary,#f5f5f2);}
+.app{max-width:700px;margin:0 auto;padding:1.5rem 1rem 3rem;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.topbar-left h1{font-size:20px;font-weight:500;}
+.topbar-left p{font-size:13px;color:var(--color-text-secondary);margin-top:2px;}
+.clock-display{font-size:22px;font-weight:500;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg,12px);padding:1rem 1.25rem;}
+.card-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;}
+.stat-num{font-size:28px;font-weight:500;line-height:1;}
+.stat-sub{font-size:12px;color:var(--color-text-secondary);margin-top:4px;}
+.progress-bar{height:5px;background:var(--color-border-tertiary);border-radius:3px;margin-top:10px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;background:var(--color-text-primary);transition:width .4s;}
+.section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;}
+.section-title{font-size:13px;font-weight:500;}
+.badge{font-size:11px;background:var(--color-background-secondary);color:var(--color-text-secondary);border-radius:20px;padding:2px 8px;}
+.todo-input-row{display:flex;gap:8px;margin-bottom:.75rem;}
+.todo-input-row input{flex:1;font-size:14px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);}
+.todo-input-row input:focus{outline:none;border-color:var(--color-border-primary);}
+.todo-input-row select{font-size:12px;padding:7px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);}
+.btn-sm{font-size:12px;padding:7px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;transition:background .15s;}
+.btn-sm:hover{background:var(--color-background-secondary);}
+.btn-sm:active{transform:scale(.98);}
+.btn-primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary);}
+.btn-primary:hover{opacity:.88;background:var(--color-text-primary);}
+.todo-item{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.todo-item:last-child{border-bottom:none;}
+.todo-cb{width:16px;height:16px;border:1.5px solid var(--color-border-secondary);border-radius:4px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.todo-cb.done{background:var(--color-text-primary);border-color:var(--color-text-primary);}
+.todo-cb.done::after{content:'';width:8px;height:5px;border-left:1.5px solid var(--color-background-primary);border-bottom:1.5px solid var(--color-background-primary);transform:rotate(-45deg) translateY(-1px);display:block;}
+.todo-text{flex:1;font-size:14px;line-height:1.4;}
+.todo-text.done{text-decoration:line-through;color:var(--color-text-tertiary);}
+.todo-tag{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;flex-shrink:0;}
+.tag-work{background:#EAF3DE;color:#27500A;}
+.tag-personal{background:#E6F1FB;color:#0C447C;}
+.tag-urgent{background:#FCEBEB;color:#791F1F;}
+.todo-del{font-size:14px;color:var(--color-text-tertiary);cursor:pointer;opacity:0;transition:opacity .15s;padding:0 4px;background:none;border:none;line-height:1;}
+.todo-item:hover .todo-del{opacity:1;}
+.habit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.habit-item{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;cursor:pointer;transition:all .15s;user-select:none;}
+.habit-item.done{background:var(--color-background-success,#EAF3DE);border-color:var(--color-border-success,#97C459);}
+.habit-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.habit-name{font-size:13px;font-weight:500;}
+.habit-streak{font-size:11px;color:var(--color-text-secondary);}
+.habit-dots{display:flex;gap:3px;margin-top:6px;}
+.hdot{width:8px;height:8px;border-radius:50%;background:var(--color-border-tertiary);}
+.hdot.filled{background:var(--color-text-primary);}
+.focus-area{text-align:center;padding:.5rem 0;}
+.timer-display{font-size:52px;font-weight:500;letter-spacing:-2px;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:.5rem;}
+.timer-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem;}
+.timer-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.timer-ring{position:relative;width:120px;height:120px;margin:0 auto .75rem;}
+.timer-ring svg{transform:rotate(-90deg);}
+.timer-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.mode-tabs{display:flex;gap:4px;margin-bottom:1rem;background:var(--color-background-secondary);padding:3px;border-radius:var(--border-radius-md);}
+.mode-tab{flex:1;font-size:12px;padding:5px;border:none;border-radius:calc(var(--border-radius-md) - 2px);background:transparent;color:var(--color-text-secondary);cursor:pointer;transition:all .15s;}
+.mode-tab.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;box-shadow:0 0.5px 2px rgba(0,0,0,.06);}
+.note-area textarea{width:100%;font-size:13px;padding:10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical;min-height:90px;line-height:1.6;font-family:var(--font-sans);}
+.note-area textarea:focus{outline:none;border-color:var(--color-border-primary);}
+.note-save-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.saved-notes{margin-top:.75rem;display:flex;flex-direction:column;gap:6px;}
+.note-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:9px 12px;font-size:13px;line-height:1.5;display:flex;gap:8px;align-items:flex-start;}
+.note-card-text{flex:1;color:var(--color-text-primary);}
+.note-card-meta{font-size:11px;color:var(--color-text-tertiary);white-space:nowrap;margin-top:2px;}
+.note-del-btn{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:13px;opacity:0;transition:opacity .15s;padding:0;}
+.note-card:hover .note-del-btn{opacity:1;}
+.weather-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.weather-row:last-child{border-bottom:none;}
+.quote-box{font-size:14px;line-height:1.6;font-style:italic;color:var(--color-text-secondary);padding:.5rem 0;}
+.quote-author{font-size:12px;color:var(--color-text-tertiary);margin-top:6px;font-style:normal;}
+.empty-state{text-align:center;padding:1.5rem 0;color:var(--color-text-tertiary);font-size:13px;}
+</style>
+
+<div class="app">
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Good <span id="greeting">morning</span></h1>
+    <p id="dateDisplay">Loading date…</p>
+  </div>
+  <div class="clock-display" id="clockDisplay">--:--:--</div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Tasks today</div>
+    <div class="stat-num" id="statTasks">0</div>
+    <div class="stat-sub" id="statTasksSub">0 completed</div>
+    <div class="progress-bar"><div class="progress-fill" id="taskProgress" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Habits done</div>
+    <div class="stat-num" id="statHabits">0/5</div>
+    <div class="stat-sub" id="statHabitsSub">Keep going!</div>
+    <div class="progress-bar"><div class="progress-fill" id="habitProgress" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">To-do list</span>
+    <span class="badge" id="todoBadge">0 left</span>
+  </div>
+  <div class="todo-input-row">
+    <input id="todoInput" placeholder="Add a task…" maxlength="80">
+    <select id="todoTag">
+      <option value="work">Work</option>
+      <option value="personal">Personal</option>
+      <option value="urgent">Urgent</option>
+    </select>
+    <button class="btn-sm btn-primary" onclick="addTodo()">Add</button>
+  </div>
+  <div id="todoList">
+    <div class="empty-state">No tasks yet — add one above</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">Daily habits</span>
+    <span class="badge" id="habitBadge">0/5 done</span>
+  </div>
+  <div class="habit-grid" id="habitGrid"></div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">Focus timer</span>
+    <span class="badge" id="sessionBadge">0 sessions today</span>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setMode('pomodoro',this)">Pomodoro 25m</button>
+    <button class="mode-tab" onclick="setMode('short',this)">Short break 5m</button>
+    <button class="mode-tab" onclick="setMode('long',this)">Long break 15m</button>
+  </div>
+  <div class="focus-area">
+    <div class="timer-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--color-border-tertiary)" stroke-width="5"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--color-text-primary)" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="326.7"
+          id="timerRing" style="stroke-dashoffset:0;transition:stroke-dashoffset .5s linear;"/>
+      </svg>
+      <div class="timer-ring-text">
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div style="font-size:11px;color:var(--color-text-tertiary)" id="timerStatus">Ready</div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn-sm" onclick="resetTimer()">Reset</button>
+      <button class="btn-sm btn-primary" id="timerBtn" onclick="toggleTimer()">Start</button>
+      <button class="btn-sm" onclick="skipTimer()">Skip</button>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">Quick notes</span>
+    <span class="badge" id="notesBadge">0 notes</span>
+  </div>
+  <div class="note-area">
+    <textarea id="noteInput" placeholder="Capture a thought, idea, or reminder…"></textarea>
+    <div class="note-save-row">
+      <span style="font-size:12px;color:var(--color-text-tertiary)">Ctrl+Enter to save</span>
+      <button class="btn-sm btn-primary" onclick="saveNote()">Save note</button>
+    </div>
+  </div>
+  <div class="saved-notes" id="savedNotes"></div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-title">Daily quote</span>
+    <button class="btn-sm" onclick="nextQuote()">New quote</button>
+  </div>
+  <div class="quote-box" id="quoteText"></div>
+  <div class="quote-author" id="quoteAuthor"></div>
+</div>
+
+</div>
+
+<script>
+const QUOTES=[
+  {q:"The secret of getting ahead is getting started.",a:"Mark Twain"},
+  {q:"It does not matter how slowly you go as long as you do not stop.",a:"Confucius"},
+  {q:"Focus on being productive instead of busy.",a:"Tim Ferriss"},
+  {q:"You don't have to be great to start, but you have to start to be great.",a:"Zig Ziglar"},
+  {q:"Small daily improvements over time lead to stunning results.",a:"Robin Sharma"},
+  {q:"Motivation is what gets you started. Habit is what keeps you going.",a:"Jim Ryun"},
+  {q:"Done is better than perfect.",a:"Sheryl Sandberg"},
+  {q:"The most difficult thing is the decision to act. The rest is merely tenacity.",a:"Amelia Earhart"},
+  {q:"Work hard in silence, let your success be your noise.",a:"Frank Ocean"},
+  {q:"Your time is limited, don't waste it living someone else's life.",a:"Steve Jobs"},
+  {q:"The only way to do great work is to love what you do.",a:"Steve Jobs"},
+  {q:"A goal without a plan is just a wish.",a:"Antoine de Saint-Exupéry"},
+  {q:"Either write something worth reading or do something worth writing.",a:"Benjamin Franklin"},
+  {q:"Energy and persistence conquer all things.",a:"Benjamin Franklin"},
+  {q:"Clarity is power. The more clear you are, the more effective you are.",a:"Robin Sharma"},
+];
+
+const HABITS_DEFAULT=[
+  {id:'h1',name:'Morning exercise',streak:3,history:[1,1,1,1,0,1,0]},
+  {id:'h2',name:'Read 20 minutes',streak:7,history:[1,1,1,1,1,1,1]},
+  {id:'h3',name:'Drink 8 glasses water',streak:2,history:[0,0,1,1,1,0,1]},
+  {id:'h4',name:'No social media 9–11am',streak:5,history:[1,1,1,0,1,1,0]},
+  {id:'h5',name:'Journal entry',streak:1,history:[0,1,0,0,1,0,0]},
+];
+
+let todos=JSON.parse(localStorage.getItem('sw_todos')||'[]');
+let habits=JSON.parse(localStorage.getItem('sw_habits')||JSON.stringify(HABITS_DEFAULT));
+let notes=JSON.parse(localStorage.getItem('sw_notes')||'[]');
+let sessions=parseInt(localStorage.getItem('sw_sessions')||'0');
+let quoteIdx=parseInt(localStorage.getItem('sw_qidx')||'0');
+let todayKey=new Date().toDateString();
+let habitDone=JSON.parse(localStorage.getItem('sw_hd_'+todayKey)||'{}');
+
+let timerSec=1500,timerMax=1500,timerRunning=false,timerInterval=null,timerMode='pomodoro';
+
+function save(){
+  localStorage.setItem('sw_todos',JSON.stringify(todos));
+  localStorage.setItem('sw_habits',JSON.stringify(habits));
+  localStorage.setItem('sw_notes',JSON.stringify(notes));
+  localStorage.setItem('sw_sessions',sessions);
+  localStorage.setItem('sw_qidx',quoteIdx);
+  localStorage.setItem('sw_hd_'+todayKey,JSON.stringify(habitDone));
+}
+
+function updateClock(){
+  const now=new Date();
+  const h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+  const p=n=>String(n).padStart(2,'0');
+  document.getElementById('clockDisplay').textContent=`${p(h)}:${p(m)}:${p(s)}`;
+  document.getElementById('greeting').textContent=h<12?'morning':h<17?'afternoon':'evening';
+  document.getElementById('dateDisplay').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function addTodo(){
+  const inp=document.getElementById('todoInput');
+  const tag=document.getElementById('todoTag').value;
+  const text=inp.value.trim();
+  if(!text)return;
+  todos.unshift({id:Date.now(),text,tag,done:false,ts:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  inp.value='';save();renderTodos();
+}
+
+document.getElementById('todoInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTodo();});
+
+function renderTodos(){
+  const el=document.getElementById('todoList');
+  const left=todos.filter(t=>!t.done).length;
+  document.getElementById('todoBadge').textContent=left+' left';
+  const done=todos.filter(t=>t.done).length;
+  document.getElementById('statTasks').textContent=todos.length;
+  document.getElementById('statTasksSub').textContent=done+' completed';
+  const pct=todos.length?Math.round(done/todos.length*100):0;
+  document.getElementById('taskProgress').style.width=pct+'%';
+
+  if(!todos.length){el.innerHTML='<div class="empty-state">No tasks yet — add one above</div>';return;}
+
+  el.innerHTML=todos.map((t,i)=>{
+    const tagClass='tag-'+t.tag;
+    const tagLabel=t.tag==='work'?'Work':t.tag==='personal'?'Personal':'Urgent';
+    return`<div class="todo-item">
+      <div class="todo-cb ${t.done?'done':''}" onclick="toggleTodo(${i})"></div>
+      <span class="todo-text ${t.done?'done':''}">${t.text}</span>
+      <span class="todo-tag ${tagClass}">${tagLabel}</span>
+      <button class="todo-del" onclick="deleteTodo(${i})">&#x2715;</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleTodo(i){todos[i].done=!todos[i].done;save();renderTodos();}
+function deleteTodo(i){todos.splice(i,1);save();renderTodos();}
+
+function renderHabits(){
+  const el=document.getElementById('habitGrid');
+  const doneCount=Object.values(habitDone).filter(Boolean).length;
+  const total=habits.length;
+  document.getElementById('habitBadge').textContent=doneCount+'/'+total+' done';
+  document.getElementById('statHabits').textContent=doneCount+'/'+total;
+  document.getElementById('statHabitsSub').textContent=doneCount===total?'All done! Great job!':doneCount>0?'Keep it up!':'Start your day right';
+  document.getElementById('habitProgress').style.width=Math.round(doneCount/total*100)+'%';
+
+  el.innerHTML=habits.map(h=>{
+    const done=!!habitDone[h.id];
+    const dots=h.history.slice(-7).map(d=>`<div class="hdot ${d?'filled':''}"></div>`).join('');
+    return`<div class="habit-item ${done?'done':''}" onclick="toggleHabit('${h.id}')">
+      <div class="habit-top">
+        <span class="habit-name">${h.name}</span>
+        <span class="habit-streak">${h.streak}d</span>
+      </div>
+      <div style="font-size:11px;color:var(--color-text-tertiary)">${done?'Done today':'Tap to mark done'}</div>
+      <div class="habit-dots">${dots}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHabit(id){
+  habitDone[id]=!habitDone[id];
+  const h=habits.find(x=>x.id===id);
+  if(h){
+    if(habitDone[id]){h.streak++;h.history.push(1);}
+    else{h.streak=Math.max(0,h.streak-1);h.history.pop();h.history.push(0);}
+    if(h.history.length>14)h.history.shift();
+  }
+  save();renderHabits();
+}
+
+function setMode(mode,btn){
+  timerMode=mode;timerRunning=false;clearInterval(timerInterval);
+  document.getElementById('timerBtn').textContent='Start';
+  document.querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const mins={pomodoro:25,short:5,long:15};
+  timerSec=timerMax=mins[mode]*60;
+  updateTimerDisplay();
+  document.getElementById('timerStatus').textContent='Ready';
+}
+
+function toggleTimer(){
+  timerRunning=!timerRunning;
+  document.getElementById('timerBtn').textContent=timerRunning?'Pause':'Start';
+  document.getElementById('timerStatus').textContent=timerRunning?(timerMode==='pomodoro'?'Focus time':'Break time'):'Paused';
+  if(timerRunning){
+    timerInterval=setInterval(()=>{
+      timerSec--;updateTimerDisplay();
+      if(timerSec<=0){
+        clearInterval(timerInterval);timerRunning=false;
+        if(timerMode==='pomodoro'){sessions++;save();}
+        document.getElementById('sessionBadge').textContent=sessions+' sessions today';
+        document.getElementById('timerBtn').textContent='Start';
+        document.getElementById('timerStatus').textContent=timerMode==='pomodoro'?'Session done!':'Break over!';
+        timerSec=timerMax;updateTimerDisplay();
+      }
+    },1000);
+  }else{clearInterval(timerInterval);}
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);timerRunning=false;timerSec=timerMax;
+  document.getElementById('timerBtn').textContent='Start';
+  document.getElementById('timerStatus').textContent='Ready';
+  updateTimerDisplay();
+}
+
+function skipTimer(){resetTimer();}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timerSec/60),s=timerSec%60;
+  const p=n=>String(n).padStart(2,'0');
+  document.getElementById('timerDisplay').textContent=`${p(m)}:${p(s)}`;
+  const pct=timerSec/timerMax;
+  const circ=326.7;
+  document.getElementById('timerRing').style.strokeDashoffset=circ*(1-pct);
+}
+
+function saveNote(){
+  const inp=document.getElementById('noteInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  notes.unshift({id:Date.now(),text,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  inp.value='';save();renderNotes();
+}
+
+document.getElementById('noteInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey)saveNote();});
+
+function deleteNote(id){notes=notes.filter(n=>n.id!==id);save();renderNotes();}
+
+function renderNotes(){
+  const el=document.getElementById('savedNotes');
+  document.getElementById('notesBadge').textContent=notes.length+' notes';
+  if(!notes.length){el.innerHTML='';return;}
+  el.innerHTML=notes.slice(0,5).map(n=>`
+    <div class="note-card">
+      <div>
+        <div class="note-card-text">${n.text}</div>
+        <div class="note-card-meta">${n.time}</div>
+      </div>
+      <button class="note-del-btn" onclick="deleteNote(${n.id})">&#x2715;</button>
+    </div>`).join('');
+}
+
+function nextQuote(){
+  quoteIdx=(quoteIdx+1)%QUOTES.length;save();renderQuote();
+}
+function renderQuote(){
+  const q=QUOTES[quoteIdx%QUOTES.length];
+  document.getElementById('quoteText').textContent='\u201c'+q.q+'\u201d';
+  document.getElementById('quoteAuthor').textContent='— '+q.a;
+}
+
+setInterval(updateClock,1000);
+updateClock();
+renderTodos();
+renderHabits();
+renderNotes();
+renderQuote();
+updateTimerDisplay();
+document.getElementById('sessionBadge').textContent=sessions+' sessions today';
+</script>
